@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seasons Vocabulary Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: #FFF9F0; min-height: 100vh; overflow-x: hidden; }
+  .stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle at 10% 20%, #FFE0F0 0%, transparent 40%), radial-gradient(circle at 90% 10%, #FFF3D0 0%, transparent 40%), radial-gradient(circle at 50% 90%, #FFE8D0 0%, transparent 40%); }
+  .wrapper { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .hero { text-align: center; padding: 32px 20px 24px; background: linear-gradient(135deg, #FF6B9D, #FFB347, #FF8C42, #E07B54); border-radius: 28px; margin-bottom: 28px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 3px; background: #FFF9F0; border-radius: 25px; }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero h1 { font-family: 'Fredoka One', cursive; font-size: 2.4rem; background: linear-gradient(135deg, #FF6B9D, #E07800); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+  .hero p { font-size: 1rem; color: #888; font-weight: 700; }
+
+  .tabs { display: flex; gap: 12px; justify-content: center; margin-bottom: 24px; }
+  .tab { font-family: 'Fredoka One', cursive; font-size: 1.15rem; padding: 12px 32px; border-radius: 50px; border: 3px solid transparent; cursor: pointer; transition: all 0.2s; background: white; color: #666; box-shadow: 0 3px 0 #ddd; }
+  .tab:hover { transform: translateY(-2px); }
+  .tab.active { color: white; transform: translateY(-2px); }
+  .tab.summer.active { background: linear-gradient(135deg, #FFB347, #FF8C42); border-color: #FF8C42; box-shadow: 0 4px 0 #cc6d20; }
+  .tab.fall.active   { background: linear-gradient(135deg, #E07B54, #C0392B); border-color: #C0392B; box-shadow: 0 4px 0 #962d22; }
+
+  .season-banner { border-radius: 20px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; border: 3px solid; }
+  .season-banner.summer { background: #FFF8E7; border-color: #FFB347; }
+  .season-banner.fall   { background: #FFF0EC; border-color: #E07B54; }
+  .banner-icon { font-size: 3.5rem; line-height: 1; }
+  .banner-title { font-family: 'Fredoka One', cursive; font-size: 1.8rem; }
+  .banner-title.summer { color: #E07800; }
+  .banner-title.fall   { color: #C0392B; }
+  .banner-desc { font-size: 0.95rem; color: #666; font-weight: 700; margin-top: 2px; }
+
+  .sec-label { font-family: 'Fredoka One', cursive; font-size: 1rem; color: #aaa; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .vcard { background: white; border-radius: 20px; padding: 16px 10px 12px; text-align: center; cursor: pointer; border: 3px solid #eee; transition: all 0.2s; box-shadow: 0 4px 0 #e0e0e0; }
+  .vcard:hover { transform: translateY(-4px); box-shadow: 0 8px 0 #d0d0d0; }
+  .vcard.playing { border-color: #7B68EE; box-shadow: 0 4px 0 #5a4fcc; transform: scale(1.05); }
+  .vcard-emoji { font-size: 2.8rem; display: block; margin-bottom: 8px; }
+  .vcard-word { font-family: 'Fredoka One', cursive; font-size: 1rem; color: #333; margin-bottom: 2px; }
+  .vcard-es { font-size: 0.78rem; color: #999; font-weight: 700; margin-bottom: 6px; }
+  .vcard-pron { display: inline-block; background: #F0EDFF; color: #7B68EE; font-size: 0.72rem; font-weight: 900; padding: 3px 8px; border-radius: 20px; margin-bottom: 8px; }
+  .vcard-listen { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; padding: 6px; border-radius: 10px; border: 2px solid #eee; background: transparent; color: #aaa; font-size: 0.8rem; font-family: 'Nunito', sans-serif; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+  .vcard-listen:hover { border-color: #7B68EE; color: #7B68EE; background: #F0EDFF; }
+
+  .quiz-box { background: white; border-radius: 24px; padding: 24px; border: 3px solid #FFB347; box-shadow: 0 6px 0 #e09030; }
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .quiz-title { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: #E07800; }
+  .score-pill { background: linear-gradient(135deg, #FFB347, #FF8C42); color: white; font-family: 'Fredoka One', cursive; font-size: 1rem; padding: 6px 16px; border-radius: 50px; }
+  .quiz-question { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: #444; text-align: center; margin-bottom: 20px; line-height: 1.4; }
+  .quiz-emoji-big { font-size: 4rem; display: block; margin: 8px 0; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .qopt { padding: 12px 10px; border-radius: 14px; border: 3px solid #eee; background: #FAFAFA; font-family: 'Fredoka One', cursive; font-size: 0.95rem; color: #555; cursor: pointer; transition: all 0.15s; text-align: center; }
+  .qopt:hover { border-color: #7B68EE; background: #F0EDFF; color: #7B68EE; transform: scale(1.02); }
+  .qopt.correct { background: #EDFFF9; border-color: #00B894; color: #007a5e; }
+  .qopt.wrong   { background: #FFF0F0; border-color: #E74C3C; color: #c0392b; }
+  .quiz-feedback { text-align: center; font-family: 'Fredoka One', cursive; font-size: 1.1rem; min-height: 28px; margin-bottom: 4px; }
+  .feedback-correct { color: #00B894; }
+  .feedback-wrong   { color: #E74C3C; }
+  .next-btn { display: none; margin: 12px auto 0; padding: 10px 28px; border-radius: 50px; border: none; background: linear-gradient(135deg, #7B68EE, #5a4fcc); color: white; font-family: 'Fredoka One', cursive; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 0 #3d35a8; transition: all 0.15s; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #3d35a8; }
+  .next-btn:active { transform: translateY(1px); box-shadow: 0 2px 0 #3d35a8; }
+  @keyframes pop { 0%{transform:scale(0) rotate(-20deg);opacity:0} 60%{transform:scale(1.3) rotate(5deg)} 100%{transform:scale(1) rotate(0);opacity:1} }
+  .star-pop { animation: pop 0.4s ease forwards; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="wrapper">
+
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Seasons Vocabulary!</h1>
+      <p>Learn English words for Summer and Fall</p>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="season-content"></div>
+
+  <div class="quiz-box">
+    <div class="quiz-header">
+      <span class="quiz-title">Quiz Time!</span>
+      <span class="score-pill" id="score-pill">0 / 0</span>
+    </div>
+    <div class="quiz-question" id="quiz-q">
+      <span id="quiz-text">What is this?</span><br>
+      <span class="quiz-emoji-big" id="quiz-emoji">?</span>
+      <span id="quiz-hint" style="font-size:0.85rem;color:#aaa;font-family:'Nunito',sans-serif;font-weight:700;"></span>
+    </div>
+    <div class="quiz-options" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <div style="text-align:center"><button class="next-btn" id="next-btn" onclick="nextQ()">Next question ➜</button></div>
+  </div>
+
+</div>
+<script>
+const seasons = {
+  summer: {
+    label: "Summer", icon: "☀️",
+    desc: "It's hot and sunny!",
+    color: "summer",
+    words: [
+      { w: "summer",     es: "verano",         pron: "SU-mer",      em: "☀️" },
+      { w: "hot",        es: "caliente / hace calor", pron: "HOT",   em: "🌡️" },
+      { w: "sunny",      es: "soleado",         pron: "SU-nee",      em: "🌞" },
+      { w: "favorite",   es: "favorito",        pron: "FEI-vo-rit",  em: "⭐" },
+      { w: "sandals",    es: "sandalias",       pron: "SAN-dals",    em: "🥿" },
+      { w: "T-shirt",    es: "camiseta",        pron: "TEE-shirt",   em: "👕" },
+      { w: "shorts",     es: "pantalón corto",  pron: "SHORTS",      em: "🩳" },
+      { w: "hat",        es: "sombrero",        pron: "HAT",         em: "🧢" },
+      { w: "sunglasses", es: "lentes de sol",   pron: "SUN-gla-ses", em: "🕶️" },
+    ]
+  },
+  fall: {
+    label: "Fall", icon: "🍂",
+    desc: "It's windy and rainy!",
+    color: "fall",
+    words: [
+      { w: "fall",      es: "otoño",       pron: "FALL",       em: "🍂" },
+      { w: "windy",     es: "ventoso",     pron: "WIN-dee",     em: "💨" },
+      { w: "rainy",     es: "lluvioso",    pron: "REI-nee",     em: "🌧️" },
+      { w: "favorite",  es: "favorito",    pron: "FEI-vo-rit",  em: "⭐" },
+      { w: "raincoat",  es: "impermeable", pron: "RAIN-coat",   em: "🧥" },
+      { w: "sweater",   es: "suéter",      pron: "SWE-ter",     em: "🧶" },
+      { w: "pants",     es: "pantalones",  pron: "PANTS",       em: "👖" },
+      { w: "boots",     es: "botas",       pron: "BOOTS",       em: "👢" },
+      { w: "umbrella",  es: "paraguas",    pron: "um-BRE-la",   em: "☂️" },
+    ]
+  }
+};
+
+let cur = "summer", score = 0, total = 0;
+let allWords = [], qi = 0, answered = false;
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = 0.75; u.pitch = 1.1;
+  window.speechSynthesis.speak(u);
+}
+
+function buildTabs() {
+  document.getElementById("tabs").innerHTML = Object.entries(seasons).map(([k,s]) =>
+    `<button class="tab ${k} ${k===cur?"active":""}" onclick="selectSeason('${k}')">${s.icon} ${s.label}</button>`
+  ).join("");
+}
+
+function buildContent() {
+  const s = seasons[cur];
+  document.getElementById("season-content").innerHTML = `
+    <div class="season-banner ${s.color}">
+      <span class="banner-icon">${s.icon}</span>
+      <div>
+        <div class="banner-title ${s.color}">${s.label}</div>
+        <div class="banner-desc">${s.desc}</div>
+      </div>
+    </div>
+    <p class="sec-label">Tap a card to hear the word!</p>
+    <div class="cards-grid">
+      ${s.words.map((w,i)=>`
+        <div class="vcard" id="vc${i}" onclick="playCard(${i})">
+          <span class="vcard-emoji">${w.em}</span>
+          <div class="vcard-word">${w.w}</div>
+          <div class="vcard-es">${w.es}</div>
+          <span class="vcard-pron">/${w.pron}/</span>
+          <button class="vcard-listen" onclick="event.stopPropagation();speak('${w.w}')">🔊 Listen</button>
+        </div>
+      `).join("")}
+    </div>
+    <p class="sec-label" style="margin-bottom:20px">Quiz section below ⬇</p>
+  `;
+}
+
+function playCard(i) {
+  speak(seasons[cur].words[i].w);
+  document.querySelectorAll(".vcard").forEach((c,j) => c.classList.toggle("playing", j===i));
+  setTimeout(()=>document.querySelectorAll(".vcard").forEach(c=>c.classList.remove("playing")), 1400);
+}
+
+function selectSeason(k) { cur = k; buildTabs(); buildContent(); }
+
+function buildAllWords() {
+  allWords = Object.values(seasons).flatMap(s=>s.words).sort(()=>Math.random()-0.5);
+}
+
+function showQ() {
+  answered = false;
+  document.getElementById("next-btn").style.display = "none";
+  document.getElementById("quiz-fb").textContent = "";
+  document.querySelectorAll(".qopt").forEach(b=>{ b.classList.remove("correct","wrong"); b.disabled=false; });
+  const word = allWords[qi % allWords.length];
+  const others = allWords.filter(w=>w.w!==word.w).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts = [...others, word].sort(()=>Math.random()-0.5);
+  document.getElementById("quiz-emoji").textContent = word.em;
+  document.getElementById("quiz-text").textContent = "What is this?";
+  document.getElementById("quiz-hint").textContent = `(${word.es})`;
+  document.getElementById("quiz-opts").innerHTML = opts.map(o=>
+    `<button class="qopt" onclick="checkA(this,'${o.w}','${word.w}')">${o.em} ${o.w}</button>`
+  ).join("");
+  updateScore();
+}
+
+function checkA(btn, chosen, correct) {
+  if (answered) return;
+  answered = true; total++;
+  document.querySelectorAll(".qopt").forEach(b=>{
+    b.disabled = true;
+    if (b.textContent.trim().endsWith(correct)) b.classList.add("correct");
+  });
+  if (chosen===correct) {
+    score++;
+    btn.classList.add("correct");
+    document.getElementById("quiz-fb").innerHTML = '<span class="feedback-correct star-pop">Excellent! Great job! 🌟</span>';
+    speak("Excellent! Great job!");
+  } else {
+    btn.classList.add("wrong");
+    document.getElementById("quiz-fb").innerHTML = `<span class="feedback-wrong">The answer is: ${correct}!</span>`;
+    speak(correct);
+  }
+  updateScore();
+  document.getElementById("next-btn").style.display = "inline-block";
+}
+
+function nextQ() { qi++; showQ(); }
+function updateScore() { document.getElementById("score-pill").textContent = `${score} / ${total}`; }
+
+buildTabs(); buildContent(); buildAllWords(); showQ();
+</script>
+</body>
+</html>
